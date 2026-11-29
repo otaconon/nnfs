@@ -1,18 +1,13 @@
 template<typename T>
-struct MatrixView {
+struct ArrayView {
   T* __restrict__ ptr;
-  int rows;
-  int cols;
-  int ld;
+  int size;
 };
 
-template<typename T>
-__global__ void sigmoid_kernel(MatrixView<const T> A) {
-  size_t row = blockIdx.x * blockDim.x + threadIdx.x;
-  size_t col = blockIdx.y * blockDim.y + threadIdx.y;
-  if (row < C.rows && col < C.cols) {
-    size_t idx = row*C.cols + col;
-    C.ptr[idx] = A.ptr[idx] + B.ptr[idx];
+__global__ void sigmoid_kernel(ArrayView<const float> input, ArrayView<const float> output) {
+  size_t idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx < output.size) {
+    output[idx] = fmaxf(0, input[idx]);
   }
 }
 

@@ -1,6 +1,6 @@
 import cupy as cp
 import pytest
-from nnfs.cuda_helpers.matrix import to_view
+from nnfs.cuda_helpers.matrix import to_view, matmul, matadd
 
 def run_kernel(kernel, a, b):
   c = cp.zeros((a.shape[0], b.shape[1]), dtype=cp.float32)
@@ -18,15 +18,15 @@ def test_to_view_layout():
   assert v["ptr"] == a.data.ptr
 
 @pytest.mark.parametrize("shape", [(10,1), (1,1), (257,1), (5, 7), (33, 1), (64, 64)])
-def test_add_matches_cupy(add_kernel, shape):
+def test_add_matches_cupy(shape):
   a = cp.random.rand(*shape).astype(cp.float32)
   b = cp.random.rand(*shape).astype(cp.float32)
-  c = run_kernel(add_kernel, a, b)
+  c = matadd(a, b)
   cp.testing.assert_allclose(c, a + b)
   
 @pytest.mark.parametrize("shapes", [((10,1), (1,10)), ((5, 7), (7, 5)), ((32, 64), (64, 64))])
-def test_mult_matches_cupy(mult_kernel, shapes):
+def test_mult_matches_cupy(shapes):
   a = cp.random.rand(*shapes[0]).astype(cp.float32)
   b = cp.random.rand(*shapes[1]).astype(cp.float32)
-  c = run_kernel(mult_kernel, a, b)
+  c = matmul(a, b)
   cp.testing.assert_allclose(c, a @ b, rtol=1e-5, atol=1e-6)
