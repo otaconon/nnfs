@@ -1,5 +1,4 @@
 import cupy as cp
-from nnfs.cuda_helpers import matrix
 
 class LayerDense:
   weights: cp.ndarray
@@ -10,4 +9,4 @@ class LayerDense:
     self.biases = cp.zeros((1, n_neurons))
   
   def forward(self, inputs):
-    self.output = matrix.matmul(inputs, self.weights) + self.biases
+    self.output = inputs @ self.weights + self.biases
