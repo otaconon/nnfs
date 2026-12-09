@@ -1,5 +1,7 @@
-import cupy as cp
+import numpy as np
 
 class ReLU:
+  output: np.ndarray
+  
   def forward(self, inputs):
-    self.output = cp.maximum(0, inputs)
+    self.output = np.maximum(0, inputs)
